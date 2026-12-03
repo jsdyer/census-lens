@@ -79,3 +79,18 @@ before replacing the snapshot.
 A push containing an imported bulk edition or its status verifies the figures through SDMX, then runs the tests and publishes. Check the [Pages run](https://github.com/jsdyer/census-lens/actions/workflows/pages.yml)
 and the live [status metadata](https://coolcode.ca/census-lens/data/status.json).
 Manual workflow runs perform fresh SDMX verification unless the full bulk download is selected. The next routine SDMX verification checks the imported edition against the publisher.
+
+## Annual metropolitan age profiles
+
+The [age directory](https://coolcode.ca/census-lens/ages/) groups areas by the
+larger age group in the latest complete year. Ties use the original counts.
+Areas without a complete estimate for that year appear separately. The place
+chart switches between shares of all residents and headcounts. Each bar links
+to its source row. The CSV retains the geography code, missing cells, table
+URL and retrieval date. A change in which group leads is reported only for
+consecutive years. Comparable areas are the four closest unrounded shares
+aged 65 or older in the same year. These calculations use the existing
+Statistics Canada table 17-10-0148-01 edition on fixed 2021 boundaries.
+
+Run `python tests/browser_ages.py` after building to check the directory,
+chart alignment and evidence download with and without JavaScript.
