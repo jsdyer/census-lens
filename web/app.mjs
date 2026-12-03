@@ -27,7 +27,19 @@ function update(){
 }
 async function start(){
   let status;[data,status]=await edition();
-  el('status').textContent=status.count.toLocaleString('en-CA')+' geographies · 2021 Census Profile · Retrieved '+status.retrieved;
+  const statusLine=el('status');
+  const cert=status.verification;
+  const bulkLabel={download:'Bulk file retrieved ', 'local-import':'Bulk file imported '}[status.bulk_method] || 'Bulk edition dated ';
+  statusLine.textContent=status.count.toLocaleString('en-CA')+' geographies · 2021 Census Profile · '+bulkLabel+status.retrieved+'.';
+  if(cert?.method==='statcan-sdmx'){
+    const link=document.createElement('a');
+    link.href='https://www12.statcan.gc.ca/wds-sdw/2021profile-profil2021-eng.cfm';
+    link.textContent='Statistics Canada’s Census Profile API';
+    statusLine.append(' Verified '+cert.observations.toLocaleString('en-CA')+' observations on '+status.checked_at.slice(0,10)+' through ',link,'.');
+    if(cert.blank_immigrant_flag_differences){
+      statusLine.append(' Both sources leave '+cert.blank_immigrant_flag_differences.toLocaleString('en-CA')+' immigrant-share values blank. The bulk file marks them “...” (not applicable); the API marks them “E” (use with caution). The comparison displays the bulk symbols.');
+    }
+  }
   picker=Object.entries(data.places).map(([id,[name,level,region]])=>[id,[name,level,region,id].filter(Boolean).join(' · ')]).sort((a,b)=>a[1].localeCompare(b[1]));
   choices('feature',data.metrics.map((m,i)=>[String(i),m[1]]),'0');choices('topic',['All indicators',...new Set(data.metrics.map(m=>m[4]))]);
   el('find1').value='Langley';el('find2').value='Halifax';refreshPicker('find1','left','2021A00055915001');refreshPicker('find2','right','2021A00051209034');

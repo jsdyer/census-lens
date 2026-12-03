@@ -2,5 +2,16 @@
   "start": "2016",
   "end": "2021",
   "count": 5335,
-  "retrieved": "2026-12-03"
+  "retrieved": "2026-12-03",
+  "checked_at": "2026-12-03T03:45:29+00:00",
+  "verification": {
+    "method": "statcan-sdmx",
+    "source": "https://www12.statcan.gc.ca/wds-sdw/2021profile-profil2021-eng.cfm",
+    "geographies": 5335,
+    "indicators": 16,
+    "observations": 85360,
+    "blank_immigrant_flag_differences": 614,
+    "bulk_snapshot_sha256": "68c4e134cc6691897d2831106fc00b4fbbcb6958ae195f32c3e4dcdacc8c9216"
+  },
+  "bulk_method": "download"
 }

@@ -23,15 +23,16 @@
       {
         "url": "https://coolcode.ca/census-lens/data/status.json",
         "path": [
-          "retrieved"
+          "checked_at"
         ],
-        "label": "Source retrieved",
+        "label": "Census Profile values checked",
         "count_at": {
           "path": [
             "count"
           ],
           "unit": "places"
-        }
+        },
+        "precision": "minute"
       },
       {
         "url": "https://coolcode.ca/census-lens/data/status.json",

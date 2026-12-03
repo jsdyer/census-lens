@@ -27,7 +27,15 @@ def rows(code, url=None, profile=False):
 def publish(data, status):
     target = ROOT / 'web/data'
     target.mkdir(exist_ok=True)
-    status['retrieved'] = datetime.now(timezone.utc).date().isoformat()
+    checked = datetime.now(timezone.utc)
+    status['retrieved'] = checked.date().isoformat()
+    if '--source-dir' in sys.argv:
+        status['bulk_method'] = 'local-import'
+        status['verification'] = {'method': 'local-bulk-import'}
+    else:
+        status['checked_at'] = checked.isoformat(timespec='seconds')
+        status['bulk_method'] = 'download'
+        status['verification'] = {'method': 'statcan-bulk-download'}
     body = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
     with TemporaryDirectory(dir=target) as tmp:
         snap = Path(tmp) / 'edition.json.gz'

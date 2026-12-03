@@ -17,9 +17,9 @@ The importer selects Statistics Canada characteristic identifiers from the 2021 
 
 ## Refresh and development
 
-The committed edition builds offline. The scheduled workflow downloads the official archives, validates the edition, runs the browser checks, then commits the refreshed snapshot and deploys it. Source retrieval dates are separate from the observation periods. A failed refresh leaves the last published edition available.
+The committed edition builds offline. The scheduled workflow retrieves all selected observations from Statistics Canada’s Census Profile SDMX service and separately downloads the metropolitan age estimates. It checks and publishes when both products pass. Choose **full_bulk_download** on a manual run to rebuild the profile from the ZIP archives instead. Source retrieval dates are separate from the observation periods. A failed refresh leaves the last published edition available.
 
-Run `python3 scripts/refresh.py` to retrieve current source files, `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests` and `python3 scripts/build.py` to check and build. Preview using `python3 -m http.server --directory dist`. The interactive browser check is `python3 tests/browser_smoke.py` after installing the test-only Playwright dependency and its Chromium browser.
+Run `python3 scripts/profile_sdmx.py` to verify the saved edition, `python3 scripts/refresh.py` to download and rebuild all bulk profile files, `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests` and `python3 scripts/build.py` to check and build. Preview using `python3 -m http.server --directory dist`. The interactive browser check is `python3 tests/browser_smoke.py` after installing the test-only Playwright dependency and its Chromium browser.
 
 <!-- schedule-reliability -->
 ## Schedule reliability
@@ -31,9 +31,13 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 
 Source requests are bounded by time and size. If the primary HTTPS client has a transport error or a 403/429/server response, the collector tries the same public URL with curl (installed on GitHub runners; optional locally). TLS verification remains enabled. A successful download and the existing data validation must both pass before a successful check is recorded. If both fail, the previous publication keeps its original dates.
 
-A change to the collector, its browser regression check or its Pages workflow triggers a live refresh before publication. Ordinary UI and data-only commits still build from retained data. Scheduled and manual refresh controls are unchanged.
+Changes to the SDMX checker exercise both profile verification and the metropolitan age estimate download on GitHub. Uploads of a changed bulk edition or status also trigger SDMX verification before publication. UI-only pushes still build offline.
 
-On 2026-11-24, the public source returned HTTP 403 to both download clients on GitHub Linux and macOS runners. The same official source was successfully downloaded and validated from a separate network. The refreshed snapshot was recovered from that verified download; automatic acquisition from GitHub remains blocked until source access is restored. A successful offline Pages build does not establish that the online collector recovered.
+The quarterly check uses the [official 2021 Census Profile SDMX service](https://www12.statcan.gc.ca/wds-sdw/2021profile-profil2021-eng.cfm). It compares the DGUIDs, geographic types and names, geographic quality flags, short- and long-form nonresponse rates, selected totals and rates, and publication symbols with the bulk edition. Counts and rates use distinct SDMX statistic IDs. The public status records the actual API verification timestamp in `checked_at`, along with counts and the digest of the bulk snapshot verified. `retrieved` keeps the original bulk download or local import date.
+
+The official API marks some blank immigrant-share cells “E” (use with caution), while the bulk release marks the same cells “...” (not applicable). The checker counts and discloses this specific difference. All other flag changes, missing series, duplicate observations, changed values and changed geography membership stop publication. The bulk release remains the source displayed by the tool. A substantive change calls for a new full bulk import and another SDMX verification.
+
+GitHub-hosted Linux and macOS runners have received HTTP 403 from the bulk ZIP handler. The separate SDMX endpoint supports routine verification. When a new bulk edition is required, use a network where the publisher permits the bulk download.
 
 To recover from a machine with public source access, run `python3 scripts/refresh.py`, run the tests and build above, then commit `web/data/edition.json.gz` and `web/data/status.json` together. Keep the actual acquisition date; do not advance it after a failed download.
 
@@ -72,9 +76,6 @@ for the push. The raw ZIPs stay outside the repo; commit only the two validated 
 files together. The collector checks all inputs and its required geography checks
 before replacing the snapshot.
 
-A data-only push runs the tests and publishes the committed edition without another
-source download. Check the [Pages run](https://github.com/jsdyer/census-lens/actions/workflows/pages.yml)
+A push containing an imported bulk edition or its status verifies the figures through SDMX, then runs the tests and publishes. Check the [Pages run](https://github.com/jsdyer/census-lens/actions/workflows/pages.yml)
 and the live [status metadata](https://coolcode.ca/census-lens/data/status.json).
-Do not use **Run workflow** for this publication: that path deliberately attempts a
-new online source download. The watchdog can continue retrying that online collector
-even after manually imported data is successfully published.
+Manual workflow runs perform fresh SDMX verification unless the full bulk download is selected. The next routine SDMX verification checks the imported edition against the publisher.
