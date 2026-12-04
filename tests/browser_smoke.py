@@ -28,6 +28,13 @@ def main():
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                page.set_viewport_size({"width": 320, "height": 740})
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/2026-release-calendar.html")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                with page.expect_download() as event:
+                    page.locator("a[download]").click()
+                assert event.value.path().read_text().count("BEGIN:VEVENT") == 7
+                page.set_viewport_size({"width": 1280, "height": 1000})
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector("#content:visible")
                 assert "132,603" in page.locator(".big").first.inner_text()

@@ -4,7 +4,7 @@
 
 <!-- coolcode:guide -->
 Search Langley and switch between the district municipality and the city. The 2021 Census reports 132,603 residents in the district municipality and 28,963 in the city. Compare either one with Halifax Regional Municipality, then select median age or the tenant share.
-Metropolitan age profiles compare July 1 population estimates for children and seniors year by year on 2021 boundaries. The release calendar identifies the first scheduled 2026 Census counts.
+Metropolitan age profiles compare July 1 population estimates for children and seniors year by year on 2021 boundaries. The 2026 Census release calendar lists dates by topic and offers all seven 2027 dates as an iCalendar download.
 <!-- /coolcode:guide -->
 
 Compare any two geographies across the country. The national release includes the country, provinces, territories, census subdivisions, metropolitan areas, agglomerations and their published parts. Search multiple words or a geographic identifier. A place’s full census designation and DGUID appear together in the picker. The source-profile links open the original geography and all census characteristics. You can choose a featured indicator, filter the table by topic, and export the comparison including source symbols.
@@ -96,3 +96,5 @@ Statistics Canada table 17-10-0148-01 edition on fixed 2021 boundaries.
 
 Run `python tests/browser_ages.py` after building to check the directory,
 chart alignment and evidence download with and without JavaScript.
+
+Update the dated rows and review date in `web/2026-release-calendar.html` when Statistics Canada revises its schedule. Keep the row IDs stable. The offline build derives the calendar from those rows.

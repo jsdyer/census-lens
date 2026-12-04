@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 from age_pages import build_ages
+from release_calendar import calendar_file
 import tempfile
 from urllib.parse import urlsplit
 
@@ -57,6 +58,7 @@ def build(root=ROOT):
         (archive.parent / 'edition.json').write_bytes(gzip.decompress(archive.read_bytes()))
         archive.unlink()
         build_ages(stage)
+        calendar_file(stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():

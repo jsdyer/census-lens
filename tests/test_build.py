@@ -34,6 +34,17 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_calendar_matches_all_seven_release_dates(self):
+        build(self.root)
+        raw = (self.root / 'dist/2026-census.ics').read_bytes()
+        self.assertTrue(all(len(line) <= 75 for line in raw.split(b'\r\n')))
+        text = raw.replace(b'\r\n ', b'').decode()
+        self.assertEqual(text.count('BEGIN:VEVENT'), 7)
+        self.assertIn('DTSTART;VALUE=DATE:20270210', text)
+        self.assertIn('DTEND;VALUE=DATE:20271202', text)
+        self.assertIn('place of birth', text)
+        self.assertIn('minority official language instruction', text)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)
