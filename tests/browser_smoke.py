@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import shutil
+import os, shutil
 import tempfile
 import threading
 from playwright.sync_api import sync_playwright
@@ -24,7 +24,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -35,7 +35,19 @@ def main():
                 assert "28,963" in page.locator(".big").first.inner_text()
                 page.select_option("#topic","Housing")
                 assert page.locator("#table tbody tr").count()>=4
+                page.select_option("#feature","11")
+                page.context.grant_permissions(["clipboard-read","clipboard-write"])
+                page.click("#copy")
+                page.wait_for_function("document.querySelector('#copy-status').textContent.includes('copied')")
+                link=page.evaluate("navigator.clipboard.readText()")
+                assert 'indicator=1416' in link and 'Langley' not in link
+                page.goto(link)
+                page.wait_for_selector("#content:visible")
+                assert page.input_value("#left")=="2021A00055915002"
+                assert page.input_value("#topic")=="Housing" and page.input_value("#feature")=="11"
+                assert "percentage points" in page.inner_text("#summary")
                 page.fill("#find1","an unmatched place name")
+                assert page.locator("#copy").is_disabled()
                 assert page.locator("#download").is_disabled()
                 page.fill("#find1","Langley")
                 page.select_option("#left","2021A00055915001")
