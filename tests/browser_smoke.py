@@ -32,8 +32,19 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/2026-release-calendar.html")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 with page.expect_download() as event:
-                    page.locator("a[download]").click()
+                    page.locator(".save[download]").click()
                 assert event.value.path().read_text().count("BEGIN:VEVENT") == 7
+                page.fill("#topic-search", "housing")
+                assert page.locator(".dates li:visible").count() == 1
+                with page.expect_download() as single:
+                    page.locator("#housing a").click()
+                saved = single.value.path().read_text()
+                assert saved.count("BEGIN:VEVENT") == 1 and "20270908" in saved
+                page.fill("#topic-search", "nonexistent")
+                assert "No matching" in page.locator("#match").inner_text()
+                page.click("#show-all")
+                assert page.locator(".dates li:visible").count() == 7
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.set_viewport_size({"width": 1280, "height": 1000})
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector("#content:visible")

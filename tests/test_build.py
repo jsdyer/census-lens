@@ -42,6 +42,12 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(text.count('BEGIN:VEVENT'), 7)
         self.assertIn('DTSTART;VALUE=DATE:20270210', text)
         self.assertIn('DTEND;VALUE=DATE:20271202', text)
+        parts = sorted((self.root / 'dist').glob('2026-census-*.ics'))
+        self.assertEqual(len(parts), 7)
+        for part in parts:
+            single = part.read_bytes()
+            self.assertEqual(single.count(b'BEGIN:VEVENT'), 1)
+            self.assertIn(single.split(b'BEGIN:VEVENT')[1].split(b'END:VEVENT')[0], raw)
         self.assertIn('place of birth', text)
         self.assertIn('minority official language instruction', text)
 
