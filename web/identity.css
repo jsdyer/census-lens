@@ -1,0 +1,10 @@
+/* Keep the heading text available to scripts and screen readers. */
+h1::before {
+  content: "";
+  display: inline-block;
+  width: clamp(2rem, 1em, 3.5rem);
+  aspect-ratio: 1;
+  margin-inline-end: .3em;
+  vertical-align: -.15em;
+  background: url("./tool-mark.svg") center / contain no-repeat;
+}
