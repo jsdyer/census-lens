@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2026 Census of Canada results · 2027 release dates by topic</title>
+<title>2026 Census release schedule | Canada’s 2027 results dates</title>
 <meta name="description" content="Canada’s first 2026 Census results are scheduled for February 10, 2027. Find population, income, housing and immigration dates. Save one release or the full calendar.">
 <link rel="canonical" href="https://coolcode.ca/census-lens/2026-release-calendar.html">
 <link rel="stylesheet" href="./style.css">
@@ -24,7 +24,13 @@ main,.heading,nav{max-width:60rem}
 .dates li:target{background:var(--wash)}
 .dates li[hidden]{display:none}
 .dates a{display:inline-block;padding-block:.5rem}
-#next-release{padding:1rem;background:var(--wash);border-left:4px solid var(--second)}
+.shortcuts{display:flex;flex-wrap:wrap;gap:.45rem;margin:.8rem 0 1.1rem}
+.shortcuts a{display:inline-block;border:1px solid var(--rule);background:var(--card);padding:.5rem .8rem;border-radius:.3rem}
+.dates .date-link{display:block;padding:.1rem 0;text-underline-offset:.2em}
+.dates time small{font-weight:400;display:block;color:var(--muted)}
+.dates li:target{border-color:var(--accent)}
+@media print{.shortcuts,.dates time small{display:none}}
+#next-release{padding:.6rem;background:var(--wash);border-left:4px solid var(--second)}
 #finder{margin:1rem 0}
 #finder input{max-width:100%;width:20rem}
 #finder label{display:block}
@@ -38,14 +44,17 @@ main,.heading,nav{max-width:60rem}
 </head>
 <body>
 <header><nav><a href="/">CoolCode</a><a href="./">Census Lens</a></nav>
-<div class="heading"><h1>When will Canada’s 2026 Census results come out?</h1>
-<p>Statistics Canada scheduled the first population and dwelling counts for <strong>February 10, 2027</strong>, income for July 14 and housing for September 8.</p></div></header>
+<div class="heading"><h1>Canada’s 2026 Census release schedule</h1>
+<p>The first results are due <strong>February 10, 2027</strong>. That release covers population and dwelling counts. Statistics Canada plans six more releases through December 1, 2027.</p></div></header>
 <main>
-<h2>2027 release dates</h2>
+<h2>2027 release dates by topic</h2>
+<div class="shortcuts" aria-label="Jump to a scheduled release">
+<a href="#population">Population</a><a href="#age">Age</a><a href="#income">Income</a><a href="#housing">Housing</a><a href="#mobility">Poverty</a><a href="#immigration">Immigration</a><a href="#employment">Jobs and education</a>
+</div>
 <p id="next-release" hidden></p>
 <a class="save" href="./2026-census.ics" download>Save all seven dates (.ics)</a>
 <div id="finder" hidden><label for="topic-search">Find a topic or month</label>
-<input id="topic-search" type="search" placeholder="Try housing, jobs or September" aria-controls="dates">
+<input id="topic-search" type="search" placeholder="Try salaries, seniors or September" aria-controls="dates">
 <button type="button" id="show-all">Show all dates</button><span id="match" role="status"></span></div>
 <ol class="dates" id="dates">
 <li id="population"><time datetime="2027-02-10">February 10</time><span>Population and dwelling counts</span></li>
@@ -57,7 +66,11 @@ main,.heading,nav{max-width:60rem}
 <li id="employment"><time datetime="2027-12-01">December 1</time><span>Labour and employment, commuting, language of work, minority official language instruction, education and homelessness</span></li>
 </ol>
 <p>Each download adds the selected all-day event or the full schedule. Saved dates won’t update automatically. Check <a href="https://www.statcan.gc.ca/en/census/census-engagement/community-supporter/posters/encourage-completion">Statistics Canada’s release schedule</a> for changes. For the September 8 and October 27 topics, Statistics Canada plans additional tables and reference material with the following release.</p>
-<p class="meta">Schedule checked <time id="review" datetime="2026-12-05">December 5, 2026</time></p>
+<p class="meta">Schedule checked <time id="review" datetime="2026-12-07">December 7, 2026</time></p>
+<h2>Why are there three dates for homes?</h2>
+<p><a href="#population">February 10</a> tells you how many dwellings were counted. For the types of buildings people live in, use <a href="#age">May 5</a>. The broader housing release follows on <a href="#housing">September 8</a>. A count of dwellings alone cannot tell you how many households rent.</p>
+<h2>Where can I check the results?</h2>
+<p>These dates are plans. A date passing does not confirm publication. Check <a href="https://www.statcan.gc.ca/census-release-plans">Statistics Canada’s release plans</a> for updates and the <a href="https://www12.statcan.gc.ca/census-recensement/index-eng.cfm">Census of Population</a> for published data. A specific local table can follow its topic’s first release.</p>
 <h2>Looking for local figures today?</h2>
 <p><a href="./">Compare two communities in the 2021 Census</a> or <a href="./ages/">follow annual population estimates for children and seniors</a>. The estimates use July 1 populations and 2021 metropolitan boundaries.</p>
 </main></body></html>

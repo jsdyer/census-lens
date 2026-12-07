@@ -97,4 +97,4 @@ Statistics Canada table 17-10-0148-01 edition on fixed 2021 boundaries.
 Run `python tests/browser_ages.py` after building to check the directory,
 chart alignment and evidence download with and without JavaScript.
 
-Update the dated rows and review date in `web/2026-release-calendar.html` when Statistics Canada revises its schedule. Keep the row IDs stable. The offline build derives the combined calendar and individual downloads from those rows, preserving event IDs. The page highlights the next scheduled date in Eastern time. This highlight does not verify publication.
+Update the dated rows and review date in `web/2026-release-calendar.html` when Statistics Canada revises its schedule. Keep the row IDs stable for shared date links, check the shortcuts and update the plain-language terms in `web/calendar.mjs`. Countdown labels use Eastern calendar dates and never infer that a release actually happened. The offline build derives the combined calendar and individual downloads from those rows, preserving event IDs. The page highlights the next scheduled date in Eastern time. This highlight does not verify publication.

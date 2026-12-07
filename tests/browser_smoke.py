@@ -37,9 +37,15 @@ def main():
                 page.fill("#topic-search", "housing")
                 assert page.locator(".dates li:visible").count() == 1
                 with page.expect_download() as single:
-                    page.locator("#housing a").click()
+                    page.locator("#housing a[download]").click()
                 saved = single.value.path().read_text()
                 assert saved.count("BEGIN:VEVENT") == 1 and "20270908" in saved
+                page.fill("#topic-search", "salaries")
+                assert page.locator(".dates li:visible").get_attribute("id") == "income"
+                page.locator('.shortcuts a[href="#age"]').click()
+                assert page.url.endswith("#age") and page.locator("#age").is_visible()
+                assert page.locator("#age .date-link").get_attribute("href") == "#age"
+                assert page.locator("#age small").inner_text()
                 page.fill("#topic-search", "nonexistent")
                 assert "No matching" in page.locator("#match").inner_text()
                 page.click("#show-all")

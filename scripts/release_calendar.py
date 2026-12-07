@@ -40,6 +40,7 @@ def calendar_file(stage):
         save(name, header + event)
         row = re.search(r'<li id="' + key + r'">.*?</li>', page)[0]
         label = f'Save {start:%B} {start.day}, {start.year} (.ics)'
-        page = page.replace(row, row[:-5] + f'<a href="./{name}" aria-label="{label}" download>Save date (.ics)</a></li>')
+        dated = row.replace('<time ', f'<a class="date-link" href="#{key}" aria-label="Link to {start:%B} {start.day}, {start.year}"><time ').replace('</time>', '</time></a>')
+        page = page.replace(row, dated[:-5] + f'<a href="./{name}" aria-label="{label}" download>Save date (.ics)</a></li>')
     save('2026-census.ics', lines)
     (stage / '2026-release-calendar.html').write_text(page, encoding='utf-8')
