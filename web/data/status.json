@@ -3,7 +3,7 @@
   "end": "2021",
   "count": 5335,
   "retrieved": "2026-12-03",
-  "checked_at": "2026-12-06T01:38:53+00:00",
+  "checked_at": "2026-12-07T09:28:31+00:00",
   "verification": {
     "method": "statcan-sdmx",
     "source": "https://www12.statcan.gc.ca/wds-sdw/2021profile-profil2021-eng.cfm",
