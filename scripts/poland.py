@@ -1,4 +1,5 @@
 """Collect annual, whole-municipality population from Statistics Poland's BDL."""
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from http.client import HTTPException
 import json
@@ -6,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import time
+from threading import Lock
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import build_opener, HTTPRedirectHandler, Request
@@ -45,6 +47,20 @@ class BDL:
         self._key = key
         self._open = build_opener(NoRedirect()).open
         self._registered = False
+        self._lock = Lock()
+        self._remaining = 180
+        self._deadline = time.monotonic() + 620
+        self._next = 0
+
+    def throttle(self):
+        # Bound the entire run, including retries. Keep below five requests/sec
+        # even when the three page readers all finish at once.
+        with self._lock:
+            if self._remaining <= 0 or time.monotonic() > self._deadline:
+                raise Failure("upstream", "Collection time or request budget reached")
+            self._remaining -= 1
+            time.sleep(max(0, self._next - time.monotonic()))
+            self._next = time.monotonic() + 0.25
 
     def get(self, path, **params):
         query = urlencode({"lang": "en", **params}, doseq=True)
@@ -53,8 +69,10 @@ class BDL:
             "User-Agent": "CoolCode Census Lens (https://coolcode.ca/census-lens/)",
             "Cache-Control": "no-cache",
         })
-        for attempt in range(2):
-            time.sleep(0.22 if attempt == 0 else 3)
+        for delay in (0, 3, 9, 18):
+            if delay:
+                time.sleep(delay)
+            self.throttle()
             try:
                 with self._open(request, timeout=20) as response:
                     check(response.status == 200, "Unexpected response")
@@ -75,8 +93,14 @@ class BDL:
                     raise Failure("rejected", "Provider refused access") from None
                 if exc.code < 500:
                     raise Failure("invalid", "Unexpected request or redirect") from None
+                reason = f"HTTP {exc.code}"
+            except TimeoutError:
+                reason = "Timed out"
             except (OSError, HTTPException):
-                pass
+                reason = "Connection failed"
+            # Log the fixed route and page number only. Never log raw exceptions.
+            print(f"{reason} on {path}, level {params.get('unit-level', '-')}, "
+                  f"page {params.get('page', '-')}", flush=True)
         raise Failure("upstream", "Connection or service error")
 
     def require_registered(self):
@@ -116,12 +140,20 @@ def series(api, variable, years):
     official = observations(country[0], years)
     check(all(official), "Incomplete national series")
     rows, seen = {}, set()
-    total = None
-    for page in range(50):
-        data = fetch(6, page)
-        if total is None:
-            total = data["totalRecords"]
-        check(total == data["totalRecords"] and 2400 <= total <= 5000, "Unstable page count")
+    first = fetch(6, 0)
+    total = first["totalRecords"]
+    check(2400 <= total <= 5000, "Unexpected page count")
+    pages = (total + PAGE - 1) // PAGE
+
+    def ordered_pages():
+        yield first
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            for start in range(1, pages, 6):
+                batch = range(start, min(start + 6, pages))
+                yield from pool.map(lambda page: fetch(6, page), batch)
+
+    for page, data in enumerate(ordered_pages()):
+        check(total == data["totalRecords"], "Unstable page count")
         check(len(data["results"]) == min(PAGE, total - page * PAGE), "Incomplete page")
         for row in data["results"]:
             code = row["id"]
@@ -130,8 +162,6 @@ def series(api, variable, years):
             # Only entire gminas. Types 4/5 and 8/9 subdivide other units.
             if code[-1] in "123":
                 rows[code] = (label(row["name"]), observations(row, years))
-        if len(seen) == total:
-            break
     check(len(seen) == total, "Incomplete series")
     for i, national in enumerate(official):
         available = [values[i] for _, values in rows.values() if values[i] is not None]
@@ -154,6 +184,7 @@ def collect(api):
         check(variable == 72305 or years == available, "Inconsistent series years")
         years = available
     api.require_registered()
+    print("BDL metadata and registered quota verified.", flush=True)
     check(6 <= len(years) <= 16 and years == set(range(2020, max(years) + 1)), "Unexpected year range")
     years = sorted(map(str, years))
     units = api.get("units", level=2, **{"page-size": PAGE})["results"]
@@ -162,6 +193,7 @@ def collect(api):
     check(len(provinces) == 16, "Missing voivodeship")
     places, national = {}, []
     for variable in VARIABLES:
+        print(f"Checking BDL variable {variable}", flush=True)
         rows, country = series(api, variable, years)
         if places:
             check(places.keys() == rows.keys(), "Different unit lists")
