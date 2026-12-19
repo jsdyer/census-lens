@@ -4,5 +4,11 @@
     "status": "ok",
     "checkedAt": "2026-12-19T07:52:04Z",
     "lastSuccessAt": "2026-12-19T07:52:04Z"
+  },
+  {
+    "key": "ESTAT_APP_ID",
+    "status": "ok",
+    "checkedAt": "2026-12-19T18:16:56Z",
+    "lastSuccessAt": "2026-12-19T18:16:56Z"
   }
 ]
