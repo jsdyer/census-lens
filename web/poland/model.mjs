@@ -1,3 +1,4 @@
+import {providerNote} from '../provider.mjs';
 export const TYPES = {1: 'urban', 2: 'rural', 3: 'urban-rural'};
 export const METRICS = new Map([
   ['children', 'Ages 0–14 · share'],
@@ -44,17 +45,7 @@ export function sourceURL(id, year) {
   return url.href;
 }
 
-export function healthNote(receipts, checkedAt, now = Date.now()) {
-  const receipt = receipts?.length === 1 && receipts[0];
-  if (receipt?.key !== 'PL_BDL_CLIENT_ID' || !Number.isFinite(Date.parse(receipt.checkedAt))) {
-    return 'The latest provider check could not be verified.';
-  }
-  if (receipt.status !== 'ok') return 'The latest provider check failed. Showing the last verified edition.';
-  if (receipt.checkedAt !== checkedAt || receipt.lastSuccessAt !== checkedAt) {
-    return 'The latest provider check and this edition have different dates. Reload to check for updates.';
-  }
-  return now - Date.parse(checkedAt) > 192 * 3600000 ? 'The weekly source check is overdue.' : '';
-}
+export const healthNote = (receipts, checkedAt, now) => providerNote('PL_BDL_CLIENT_ID', receipts, checkedAt, now);
 
 // Keep identifiers as strings and neutralize formulas from provider text fields.
 function csvCell(input) {

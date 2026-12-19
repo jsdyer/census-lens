@@ -10,6 +10,7 @@ class TestPolishEdition(unittest.TestCase):
     def test_public_receipt_matches_snapshot(self):
         data = json.loads((WEB / "data/poland.json").read_text())
         rows = json.loads((WEB / "api-health.json").read_text())
+        rows = [r for r in rows if r["key"] == "PL_BDL_CLIENT_ID"]
         self.assertEqual(len(rows), 1)
         receipt = rows[0]
         self.assertEqual(set(receipt), {"key", "status", "checkedAt", "lastSuccessAt"})

@@ -292,7 +292,9 @@ def refresh(web, key):
         path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
     receipt = {"key": KEY, "status": status, "checkedAt": at,
                "lastSuccessAt": at if status == "ok" else old.get("checkedAt")}
-    (web / "api-health.json").write_text(json.dumps([receipt], indent=2) + "\n")
+    health = web / "api-health.json"
+    other = [r for r in json.loads(health.read_text()) if r["key"] != KEY] if health.exists() else []
+    health.write_text(json.dumps([receipt, *other], indent=2) + "\n")
     print(f"Statistics Poland BDL {status}. {reason}.")
 
 

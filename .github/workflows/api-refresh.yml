@@ -1,8 +1,13 @@
-name: Refresh Statistics Poland
+name: Refresh Japan and Poland
 on:
   schedule:
     - cron: '37 11 * * 1'
   workflow_dispatch:
+    inputs:
+      japan_only:
+        description: Check Japan only and retain the existing Poland result
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: write
@@ -13,7 +18,7 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 17
     steps:
       - uses: actions/checkout@v6
         with:
@@ -22,19 +27,29 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Test the e-Stat collector
+        run: python3 -m unittest discover -s tests -p 'test_japan.py' -v
+      - name: Retrieve and reconcile the Japanese census
+        env:
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+        run: python3 scripts/japan.py
       - name: Test the BDL collector
+        if: ${{ !inputs.japan_only }}
         run: python3 -m unittest discover -s tests -p 'test_poland.py' -v
       - name: Restore previously reconciled series for a retry
+        if: ${{ !inputs.japan_only }}
         uses: actions/cache/restore@v4
         with:
           path: .bdl-retry/*.json
           key: bdl-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: bdl-v1-
       - name: Retrieve and validate municipal population
+        if: ${{ !inputs.japan_only }}
         env:
           PL_BDL_CLIENT_ID: ${{ secrets.PL_BDL_CLIENT_ID }}
         run: python3 scripts/poland.py
       - name: Check for a partial retrieval
+        if: ${{ !inputs.japan_only }}
         id: retry
         run: |
           if python3 -c 'import json,sys; sys.exit(json.load(open("web/api-health.json"))[0]["status"]!="upstream")'; then
@@ -53,13 +68,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add web/api-health.json
+          git add web/api-health.json web/data/japan.json
           if test -f web/data/poland.json; then git add web/data/poland.json; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Record Statistics Poland check and verified edition'
+          git commit -m 'Record municipal data checks and verified editions'
           gh auth setup-git
           git push origin HEAD:main
           gh workflow run pages.yml --ref main -f bdl_only=true
       - name: Flag unsuccessful provider checks
-        run: python3 -c 'import json,sys; sys.exit(json.load(open("web/api-health.json"))[0]["status"]!="ok")'
+        env:
+          JAPAN_ONLY: ${{ inputs.japan_only }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          expected = {"ESTAT_APP_ID"}
+          if os.environ.get("JAPAN_ONLY") != "true":
+              expected.add("PL_BDL_CLIENT_ID")
+          statuses = {r["key"]: r["status"] for r in json.load(open("web/api-health.json"))}
+          failed = [k for k in expected if statuses.get(k) != "ok"]
+          if failed:
+              raise SystemExit("Check failed for " + ", ".join(sorted(failed)))
+          PY
