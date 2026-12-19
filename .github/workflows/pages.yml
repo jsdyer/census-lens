@@ -7,6 +7,10 @@ on:
     - cron: '18 9 20 2,5,8,11 *'
   workflow_dispatch:
     inputs:
+      bdl_only:
+        description: Publish the committed Poland check without running the Canadian collectors
+        type: boolean
+        default: false
       full_bulk_download:
         description: Retrieve the full bulk profile archives and rebuild the edition
         type: boolean
@@ -47,7 +51,7 @@ jobs:
         with:
           node-version: '24'
       - name: Retrieve and check source files
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.source_changes.outputs.refresh == 'true'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.bdl_only) || steps.source_changes.outputs.refresh == 'true'
         env:
           FULL_BULK_DOWNLOAD: ${{ inputs.full_bulk_download }}
         run: |
@@ -57,7 +61,7 @@ jobs:
             python3 scripts/profile_sdmx.py
           fi
       - name: Retrieve July 1 metropolitan population estimates
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.source_changes.outputs.ages == 'true'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.bdl_only) || steps.source_changes.outputs.ages == 'true'
         run: python3 scripts/age_estimates.py
       - name: Test the application
         run: node --test tests/*.test.mjs
@@ -84,7 +88,7 @@ jobs:
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
       - name: Save validated source snapshot
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || steps.source_changes.outputs.refresh == 'true' || steps.source_changes.outputs.ages == 'true')
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.bdl_only) || steps.source_changes.outputs.refresh == 'true' || steps.source_changes.outputs.ages == 'true')
         run: |
           git add web/data
           if ! git diff --cached --quiet; then

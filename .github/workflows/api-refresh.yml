@@ -1,0 +1,46 @@
+name: Refresh Statistics Poland
+on:
+  schedule:
+    - cron: '37 11 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: refresh-poland
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test the BDL collector
+        run: python3 -m unittest discover -s tests -p 'test_poland.py' -v
+      - name: Retrieve and validate municipal population
+        env:
+          PL_BDL_CLIENT_ID: ${{ secrets.PL_BDL_CLIENT_ID }}
+        run: python3 scripts/poland.py
+      - name: Build the static application
+        run: python3 scripts/build.py
+      - name: Record status and publish even when retaining the previous edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add web/api-health.json
+          if test -f web/data/poland.json; then git add web/data/poland.json; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record Statistics Poland check and verified edition'
+          gh auth setup-git
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main -f bdl_only=true
+      - name: Flag unsuccessful provider checks
+        run: python3 -c 'import json,sys; sys.exit(json.load(open("web/api-health.json"))[0]["status"]!="ok")'

@@ -17,6 +17,12 @@ The importer selects Statistics Canada characteristic identifiers from the 2021 
 
 [Statistics Canada Census Profile, 2021 Census of Population, catalogue 98-316-X2021001](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/index.cfm?Lang=E) · [Bulk download files](https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/download-telecharger.cfm?Lang=E) · [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence).
 
+## Population of Polish municipalities
+
+Source data from [Statistics Poland, Local Data Bank (BDL), P2137](https://bdl.stat.gov.pl/api/v1/subjects/P2137?lang=en), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CoolCode selects the years from 2020 and reshapes the observations for whole municipalities. The three variables count all residents (72305), children aged 0–14 (454048) and residents aged 70 or more (72240). The reference date is 31 December. All shares are calculated by CoolCode. BDL identifiers preserve leading zeros. Subdivisions of municipalities are excluded. Missing years stay blank and a municipality that changes type can have separate identifiers.
+
+The [Poland refresh](.github/workflows/api-refresh.yml) runs Mondays at 11:37 UTC or on demand on main. Supply the registered [BDL](https://api.stat.gov.pl/Home/BdlApi?lang=en) client ID as the GitHub Actions repository secret `PL_BDL_CLIENT_ID`. Only the collector receives the credential. BDL allows public access, so a valid response must also show a remaining quota above the [anonymous limit](https://bdl.stat.gov.pl/bdl/pdf_files/User_guide_BDL.pdf#page=11). Each annual municipal sum must match the corresponding national count. A failed check retains the prior edition, publishes a limited status to `api-health.json` and marks the workflow unsuccessful. The Pages input `bdl_only` skips the independent Canadian collectors when publishing that check.
+
 ## Refresh and development
 
 The committed edition builds offline. The scheduled workflow retrieves all selected observations from Statistics Canada’s Census Profile SDMX service and separately downloads the metropolitan age estimates. It checks and publishes when both products pass. Choose **full_bulk_download** on a manual run to rebuild the profile from the ZIP archives instead. Source retrieval dates are separate from the observation periods. A failed refresh leaves the last published edition available.
