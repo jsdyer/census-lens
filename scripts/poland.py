@@ -1,6 +1,6 @@
 """Collect annual, whole-municipality population from Statistics Poland's BDL."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from http.client import HTTPException
 import json
 import os
@@ -127,7 +127,19 @@ def observations(row, years):
     return numbers
 
 
-def series(api, variable, years):
+def verify_rows(rows, official, years):
+    for code, (name, values) in rows.items():
+        check(re.fullmatch("[0-9]{11}[123]", code) and label(name), "Invalid municipality")
+        check(len(values) == len(years) and all(
+            n is None or type(n) is int and 0 <= n <= 50_000_000 for n in values
+        ), "Invalid counts")
+    for i, national in enumerate(official):
+        available = [values[i] for _, values in rows.values() if values[i] is not None]
+        check(2400 <= len(available) <= 2600, "Municipality coverage changed")
+        check(sum(available) == national, "Municipal sum differs from national count")
+
+
+def series(api, variable, years, saved=None):
     def fetch(level, page):
         data = api.get(f"data/by-variable/{variable}", year=years, page=page,
                        **{"unit-level": level, "page-size": PAGE})
@@ -144,6 +156,16 @@ def series(api, variable, years):
     total = first["totalRecords"]
     check(2400 <= total <= 5000, "Unexpected page count")
     pages = (total + PAGE - 1) // PAGE
+
+    # Even an unchanged edition needs a fresh national check and live municipal
+    # observations. Discard the cache if the source no longer agrees with it.
+    if saved and saved["national"] == official:
+        cached = saved["rows"]
+        sample = {r["id"]: [r["name"], observations(r, years)]
+                  for r in first["results"] if r["id"][-1] in "123"}
+        if len(sample) >= 20 and all(cached.get(k) == v for k, v in sample.items()):
+            verify_rows(cached, official, years)
+            return cached, official
 
     def ordered_pages():
         yield first
@@ -163,14 +185,38 @@ def series(api, variable, years):
             if code[-1] in "123":
                 rows[code] = (label(row["name"]), observations(row, years))
     check(len(seen) == total, "Incomplete series")
-    for i, national in enumerate(official):
-        available = [values[i] for _, values in rows.values() if values[i] is not None]
-        check(2400 <= len(available) <= 2600, "Municipality coverage changed")
-        check(sum(available) == national, "Municipal sum differs from national count")
+    verify_rows(rows, official, years)
     return rows, official
 
 
-def collect(api):
+def candidates(web, old, updated, years):
+    """Only reuse the same BDL edition. Refresh the oldest full series weekly."""
+    today = datetime.now(timezone.utc).date()
+    saved = {}
+    if old.get("sourceUpdated") == updated and old.get("years") == years:
+        for i, variable in enumerate(old["variables"]):
+            saved[variable] = {
+                "retrieved": old["retrieved"][i], "national": old["national"][i],
+                "rows": {row["id"]: [row["name"], row["counts"][i]] for row in old["places"]},
+            }
+        if saved:
+            del saved[min(saved, key=lambda v: saved[v]["retrieved"])]
+    result = {key: item for key, item in saved.items()
+              if today - timedelta(days=23) <= date.fromisoformat(item["retrieved"]) <= today}
+    # A failed prior run can supply fully reconciled series. No raw responses,
+    # headers or incomplete pages are ever saved.
+    for variable in VARIABLES:
+        file = web.parent / ".bdl-retry" / f"{variable}.json"
+        if file.is_file() and file.stat().st_size < 1_000_000:
+            record = json.loads(file.read_text())
+            if (record["variable"] == variable and record["sourceUpdated"] == updated
+                    and record["years"] == years
+                    and today - timedelta(days=2) <= date.fromisoformat(record["retrieved"]) <= today):
+                result[variable] = record
+    return result
+
+
+def collect(api, web, old):
     subject = api.get("subjects/P2137")
     check(subject["id"] == "P2137", "Unexpected subject")
     published = date.fromisoformat(subject["lastUpdate"][:10])
@@ -191,10 +237,22 @@ def collect(api):
     provinces = {unit["id"][:4]: label(unit["name"]).lower().capitalize()
                  for unit in units if unit["level"] == 2}
     check(len(provinces) == 16, "Missing voivodeship")
-    places, national = {}, []
+    places, national, retrieved = {}, [], []
+    saved = candidates(web, old, published.isoformat(), years)
     for variable in VARIABLES:
         print(f"Checking BDL variable {variable}", flush=True)
-        rows, country = series(api, variable, years)
+        prior = saved.get(variable)
+        rows, country = series(api, variable, years, prior)
+        if prior and prior["rows"] is rows:
+            retrieved.append(prior["retrieved"])
+        else:
+            retrieved.append(datetime.now(timezone.utc).date().isoformat())
+            stage = web.parent / ".bdl-retry" / f"{variable}.json"
+            stage.parent.mkdir(exist_ok=True)
+            stage.write_text(json.dumps({
+                "rows": rows, "national": country, "variable": variable,
+                "years": years, "sourceUpdated": published.isoformat(), "retrieved": retrieved[-1]
+            }))
         if places:
             check(places.keys() == rows.keys(), "Different unit lists")
         for code, (name, counts) in rows.items():
@@ -211,7 +269,7 @@ def collect(api):
     return {"credit": "Statistics Poland, Local Data Bank. Whole municipalities selected and reshaped by CoolCode.",
             "licence": "https://creativecommons.org/licenses/by/4.0/",
             "source": BASE + "subjects/P2137?lang=en", "sourceUpdated": published.isoformat(),
-            "variables": list(VARIABLES), "years": years, "provinces": provinces,
+            "variables": list(VARIABLES), "retrieved": retrieved, "years": years, "provinces": provinces,
             "national": national, "count": len(places), "places": list(places.values())}
 
 
@@ -219,7 +277,7 @@ def refresh(web, key):
     path = web / "data/poland.json"
     old = json.loads(path.read_text()) if path.exists() else {}
     try:
-        data = collect(BDL(key))
+        data = collect(BDL(key), web, old)
         check(set(old.get("years", [])) <= set(data["years"])
               and data["sourceUpdated"] >= old.get("sourceUpdated", ""), "Older source edition")
         status, reason = "ok", "Registered quota verified. All municipal sums match BDL national totals"

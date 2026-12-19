@@ -52,6 +52,18 @@ class TestBDL(unittest.TestCase):
                 self.assertEqual(json.loads(receipt)[0]["lastSuccessAt"], json.loads(old)["checkedAt"])
                 self.assertEqual(path.read_text(), old)
 
+    @patch("scripts.poland.time.sleep")
+    def test_timeout_recovers_and_logs_no_response(self, _sleep):
+        api = p.BDL("test-client")
+        response = io.BytesIO(b"{}")
+        response.status = 200
+        response.headers = {}
+        api._open = Mock(side_effect=[TimeoutError("test-client"), response])
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(api.get("variables/72305"), {})
+        self.assertEqual(api._open.call_count, 2)
+        self.assertNotIn("test-client", out.getvalue())
+
     def test_missing_year_and_duplicate(self):
         row = {"values": [{"year": "2024", "val": 0, "attrId": 1}]}
         self.assertEqual(p.observations(row, ["2024", "2025"]), [0, None])
@@ -81,3 +93,15 @@ class TestBDL(unittest.TestCase):
         rows[1] = rows[0]
         with self.assertRaisesRegex(p.Failure, "repeated"):
             p.series(api, 72305, ["2025"])
+
+    def test_unaltered_edition_reuses_only_recent_series_and_rotates_full_reads(self):
+        now = p.datetime.now(p.timezone.utc).date()
+        dates = [(now - p.timedelta(days=lag)).isoformat() for lag in (14, 7, 0)]
+        old = {"variables": list(p.VARIABLES), "sourceUpdated": "2026-05-06",
+               "retrieved": dates, "years": ["2025"], "national": [[50], [20], [10]],
+               "places": [{"name": "Bochnia", "id": "011212001011", "counts": [[50], [20], [10]]}]}
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "web"
+            self.assertEqual(set(p.candidates(path, old, "2026-05-06", ["2025"])), {454048, 72240})
+            self.assertEqual(p.candidates(path, old, "2026-05-07", ["2025"]), {})
+            self.assertEqual(p.candidates(path, old, "2026-05-06", ["2024", "2025"]), {})

@@ -24,10 +24,29 @@ jobs:
           python-version: '3.12'
       - name: Test the BDL collector
         run: python3 -m unittest discover -s tests -p 'test_poland.py' -v
+      - name: Restore previously reconciled series for a retry
+        uses: actions/cache/restore@v4
+        with:
+          path: .bdl-retry/*.json
+          key: bdl-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bdl-v1-
       - name: Retrieve and validate municipal population
         env:
           PL_BDL_CLIENT_ID: ${{ secrets.PL_BDL_CLIENT_ID }}
         run: python3 scripts/poland.py
+      - name: Check for a partial retrieval
+        id: retry
+        run: |
+          if python3 -c 'import json,sys; sys.exit(json.load(open("web/api-health.json"))[0]["status"]!="upstream")'; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save only completed series for a bounded retry
+        if: steps.retry.outputs.needed == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .bdl-retry/*.json
+          key: bdl-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Build the static application
         run: python3 scripts/build.py
       - name: Record status and publish even when retaining the previous edition
