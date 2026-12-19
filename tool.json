@@ -1,7 +1,7 @@
 {
   "id": "census-lens",
   "title": "Census Lens",
-  "description": "Compare Canadian 2021 Census profiles, follow metropolitan age trends or compare age groups across Polish municipalities.",
+  "description": "Compare Canadian census profiles and metropolitan age trends, Polish municipal age groups or Japan’s 2020–2025 population and household changes.",
   "category": "explorers",
   "tags": [
     "census",
@@ -10,7 +10,9 @@
     "income",
     "municipalities",
     "poland",
-    "age"
+    "age",
+    "japan",
+    "households"
   ],
   "icon": "building-2",
   "url": "/census-lens/",
@@ -19,7 +21,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada provides 2021 Census profiles and July 1 metropolitan estimates. Statistics Poland’s Local Data Bank supplies annual municipal age counts, checked weekly.",
+    "detail": "Statistics Canada provides 2021 profiles and July 1 metropolitan estimates. Weekly checks cover Polish BDL age counts and Japan’s 2025 census with adjusted 2020 counts.",
     "cadence": "Quarterly",
     "probes": [
       {
@@ -70,6 +72,20 @@
             "count"
           ],
           "unit": "municipal IDs"
+        },
+        "precision": "minute"
+      },
+      {
+        "url": "https://coolcode.ca/census-lens/data/japan.json",
+        "path": [
+          "checkedAt"
+        ],
+        "label": "Japanese municipal census checked",
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "municipalities"
         },
         "precision": "minute"
       }

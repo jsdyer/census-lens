@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Japan’s 2025 census by municipality · Census Lens</title>
+  <meta name="description" content="Compare Japan’s population and household changes from 2020 to 2025 across 1,741 municipalities. Search in Japanese or English and download a comparison.">
+  <link rel="canonical" href="https://coolcode.ca/census-lens/japan/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../landing.css">
+  <link rel="stylesheet" href="./japan.css">
+  <script type="module" src="./view.mjs"></script>
+  <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool-id="census-lens">
+<a class="skip" href="#main">Skip to comparison</a>
+<header>
+  <nav><a href="../">← Census Lens</a><a href="https://coolcode.ca/">CoolCode</a></nav>
+  <div class="heading">
+    <p class="over">Statistics Bureau of Japan · Population Census · 2020–2025</p>
+    <h1>Japan by municipality</h1>
+    <p>Can a city lose residents and still gain households? Compare Kitakyushu with nearby Fukuoka, or choose two places anywhere in Japan.</p>
+  </div>
+</header>
+<main id="main">
+  <p id="status" class="meta" role="status">Loading the census…</p>
+  <p id="warning" role="alert" hidden></p>
+  <noscript>Enable JavaScript to compare municipalities or open one of the source tables below.</noscript>
+  <div id="comparison" hidden>
+    <section aria-label="Comparison controls">
+      <div class="split">
+        <div>
+          <label for="find-a">Find first municipality</label>
+          <input type="search" id="find-a" placeholder="Try Yokohama or 横浜市" autocomplete="off">
+          <select id="a" aria-label="First municipality"></select>
+        </div>
+        <div>
+          <label for="find-b">Find second municipality</label>
+          <input type="search" id="find-b" placeholder="Try Kyoto or 26100" autocomplete="off">
+          <select id="b" aria-label="Second municipality"></select>
+        </div>
+      </div>
+      <p class="fine">Search by name, prefecture or five-digit code. For Tokyo, choose a special ward or another municipality.</p>
+      <label class="toggle"><input id="opposite" type="checkbox"> <span id="pattern"></span></label>
+    </section>
+    <p id="notice" role="status"></p>
+    <section id="results" aria-label="Census comparison">
+      <div id="cards" class="split" aria-live="polite"></div>
+      <h2>How did each place change?</h2>
+      <p>Percentage change over five years, compared with each prefecture and Japan.</p>
+      <div class="legend"><span>Population</span><span>Households</span></div>
+      <div id="changes"></div>
+      <p class="fine">The centre line marks zero. Bars to the left show decreases and bars to the right show increases. Both measures use the same scale.</p>
+      <div class="actionrow">
+        <button id="copy" type="button">Copy comparison link</button>
+        <button id="download" type="button">Download comparison (CSV)</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <input id="manual-link" aria-label="Comparison link to copy" readonly hidden>
+    </section>
+  </div>
+  <section class="sources">
+    <h2>About the numbers</h2>
+    <p>The censuses counted residents and households on 1 October 2020 and 1 October 2025. The 2020 counts use 2025 boundaries. Household totals include institutional households. A rise in households alone cannot tell us how many homes were built.</p>
+    <p>Tokyo’s 23 special wards appear individually. We excluded the combined ward area, wards within designated cities and historical municipalities to avoid double counting. Municipal totals reconcile with all 47 prefectures and Japan.</p>
+    <p>CoolCode adds each published five-year change to its 2020 count to get the 2025 count. We divide the change by the 2020 count for percentages. Futaba’s 2020 entries are dashes, so we show its published 2025 counts and changes without a baseline or percentage.</p>
+    <p>Adapted by CoolCode from the Statistics Bureau of Japan’s 2025 Population Census, published 29 September 2026. <a href="https://www.e-stat.go.jp/en/stat-search/database?statdisp_id=0004065882">e-Stat table 1-1-3</a> · <a href="https://www.e-stat.go.jp/en/stat-search/files?stat_infid=000040506651">Workbook 1-1</a> · <a href="https://www.e-stat.go.jp/en/terms-of-use">Terms of use</a></p>
+    <p>This service uses API functions from e-Stat, however its contents are not guaranteed by government.</p>
+    <p id="edition"></p>
+    <p>Search text stays in your browser. A shared link includes only the two selected municipal codes.</p>
+    <p><a href="../data/japan.json">Prepared data (JSON)</a> · <a href="https://github.com/jsdyer/census-lens#population-and-households-in-japan">Code and method</a> · By Jeffrey Dyer</p>
+  </section>
+</main>
+</body>
+</html>

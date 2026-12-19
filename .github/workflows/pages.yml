@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       bdl_only:
-        description: Publish the committed Poland check without running the Canadian collectors
+        description: Publish the committed municipal checks without running the Canadian collectors
         type: boolean
         default: false
       full_bulk_download:
@@ -89,6 +89,8 @@ jobs:
         run: python3 tests/browser_smoke.py
       - name: Check the Polish municipal comparison
         run: python3 tests/browser_poland.py
+      - name: Check the Japanese municipal comparison
+        run: python3 tests/browser_japan.py
       - name: Save validated source snapshot
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.bdl_only) || steps.source_changes.outputs.refresh == 'true' || steps.source_changes.outputs.ages == 'true')
         run: |

@@ -157,7 +157,7 @@ def build_ages(stage):
     checked = edition['checked']
     dates = {code: sorted(y for y, row in p['years'].items() if complete(row)) for code, p in places.items()}
     dates = {k: v for k, v in dates.items() if v}
-    urls = []
+    urls = [BASE, BASE + 'poland/', BASE + 'japan/', BASE + '2026-release-calendar.html']
     for code, available in dates.items():
         place = places[code]
         year = available[-1]
