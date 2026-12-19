@@ -87,6 +87,8 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
+      - name: Check the Polish municipal comparison
+        run: python3 tests/browser_poland.py
       - name: Save validated source snapshot
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.bdl_only) || steps.source_changes.outputs.refresh == 'true' || steps.source_changes.outputs.ages == 'true')
         run: |

@@ -5,6 +5,7 @@
 <!-- coolcode:guide -->
 Search Langley and switch between the district municipality and the city. The 2021 Census reports 132,603 residents in the district municipality and 28,963 in the city. Compare either one with Halifax Regional Municipality, then select median age or the tenant share.
 Metropolitan age profiles compare July 1 population estimates for children and seniors year by year on 2021 boundaries. The 2026 Census release calendar lets you find a topic and save one planned 2027 release or all seven dates to your calendar.
+In Poland, compare the town of Bochnia with the rural municipality of the same name. Switch from the share of residents aged 0–14 to the number of residents aged 70 or more, then download both histories.
 <!-- /coolcode:guide -->
 
 Compare any two geographies across the country. The national release includes the country, provinces, territories, census subdivisions, metropolitan areas, agglomerations and their published parts. Search multiple words or a geographic identifier. A place’s full census designation and DGUID appear together in the picker. The source-profile links open the original geography and all census characteristics. You can choose a featured indicator, filter the table by topic, and export the comparison including source symbols.
@@ -19,15 +20,19 @@ The importer selects Statistics Canada characteristic identifiers from the 2021 
 
 ## Population of Polish municipalities
 
+[Open the Poland comparison](https://coolcode.ca/census-lens/poland/). Find a municipality by name, province or BDL ID. Choose a reference year and a measure for the annual comparison. The comparison link contains the two identifiers, year and measure. Search text stays in your browser. CSV downloads cover all displayed years. Import the BDL ID as text to keep leading zeros.
+
 Source data from [Statistics Poland, Local Data Bank (BDL), P2137](https://bdl.stat.gov.pl/api/v1/subjects/P2137?lang=en), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). CoolCode selects the years from 2020 and reshapes the observations for whole municipalities. The three variables count all residents (72305), children aged 0–14 (454048) and residents aged 70 or more (72240). The reference date is 31 December. All shares are calculated by CoolCode. BDL identifiers preserve leading zeros. Subdivisions of municipalities are excluded. Missing years stay blank and a municipality that changes type can have separate identifiers.
 
 The [Poland refresh](.github/workflows/api-refresh.yml) runs Mondays at 11:37 UTC or on demand on main. Supply the registered [BDL](https://api.stat.gov.pl/Home/BdlApi?lang=en) client ID as the GitHub Actions repository secret `PL_BDL_CLIENT_ID`. Only the collector receives the credential. BDL allows public access, so a valid response must also show a remaining quota above the [anonymous limit](https://bdl.stat.gov.pl/bdl/pdf_files/User_guide_BDL.pdf#page=11). Each annual municipal sum must match the corresponding national count. A failed check retains the prior edition, publishes a limited status to `api-health.json` and marks the workflow unsuccessful. The Pages input `bdl_only` skips the independent Canadian collectors when publishing that check.
+
+Each check verifies the source metadata, live national counts and at least one page of municipal figures for each measure. For an unchanged edition, the collector also reloads the oldest complete series, rotating through all three. A changed edition requires full retrieval. Stored series older than 23 days cannot be reused. An interrupted upstream request can leave a completed, reconciled series in the workflow cache for a retry within two days. A retry still checks the live source edition and counts. The initial 70+ series came from the same official public BDL pages and passed the same verification.
 
 ## Refresh and development
 
 The committed edition builds offline. The scheduled workflow retrieves all selected observations from Statistics Canada’s Census Profile SDMX service and separately downloads the metropolitan age estimates. It checks and publishes when both products pass. Choose **full_bulk_download** on a manual run to rebuild the profile from the ZIP archives instead. Source retrieval dates are separate from the observation periods. A failed refresh leaves the last published edition available.
 
-Run `python3 scripts/profile_sdmx.py` to verify the saved edition, `python3 scripts/refresh.py` to download and rebuild all bulk profile files, `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests` and `python3 scripts/build.py` to check and build. Preview using `python3 -m http.server --directory dist`. The interactive browser check is `python3 tests/browser_smoke.py` after installing the test-only Playwright dependency and its Chromium browser.
+Run `python3 scripts/profile_sdmx.py` to verify the saved edition, `python3 scripts/refresh.py` to download and rebuild all bulk profile files, `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests` and `python3 scripts/build.py` to check and build. Preview using `python3 -m http.server --directory dist`. Run `python3 tests/browser_smoke.py` and `python3 tests/browser_poland.py` after installing the test-only Playwright dependency and its Chromium browser.
 
 <!-- schedule-reliability -->
 ## Schedule reliability
@@ -37,7 +42,7 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. The independent scheduler on our Linux server triggers overdue refreshes and checks published freshness; its code and current target list live in [the hub repository](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/refresh-watchdog). The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
 
-Source requests are bounded by time and size. If the primary HTTPS client has a transport error or a 403/429/server response, the collector tries the same public URL with curl (installed on GitHub runners; optional locally). TLS verification remains enabled. A successful download and the existing data validation must both pass before a successful check is recorded. If both fail, the previous publication keeps its original dates.
+Canadian source requests are bounded by time and size. If the primary HTTPS client has a transport error or a 403/429/server response, the collector tries the same public URL with curl (installed on GitHub runners; optional locally). TLS verification remains enabled. A successful download and the existing data validation must both pass before a successful check is recorded. If both fail, the previous publication keeps its original dates.
 
 Changes to the SDMX checker exercise both profile verification and the metropolitan age estimate download on GitHub. Uploads of a changed bulk edition or status also trigger SDMX verification before publication. UI-only pushes still build offline.
 

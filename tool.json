@@ -1,14 +1,16 @@
 {
   "id": "census-lens",
   "title": "Census Lens",
-  "description": "Compare 2021 Census community profiles or see how the numbers of children and seniors changed across Canadian metropolitan areas.",
+  "description": "Compare Canadian 2021 Census profiles, follow metropolitan age trends or compare age groups across Polish municipalities.",
   "category": "explorers",
   "tags": [
     "census",
     "housing",
     "population",
     "income",
-    "municipalities"
+    "municipalities",
+    "poland",
+    "age"
   ],
   "icon": "building-2",
   "url": "/census-lens/",
@@ -17,7 +19,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Statistics Canada’s 2021 Census Profile supplies community indicators. Table 17-10-0148-01 supplies annual July 1 age estimates for metropolitan areas and agglomerations.",
+    "detail": "Statistics Canada provides 2021 Census profiles and July 1 metropolitan estimates. Statistics Poland’s Local Data Bank supplies annual municipal age counts, checked weekly.",
     "cadence": "Quarterly",
     "probes": [
       {
@@ -56,6 +58,20 @@
           ],
           "unit": "areas"
         }
+      },
+      {
+        "url": "https://coolcode.ca/census-lens/data/poland.json",
+        "path": [
+          "checkedAt"
+        ],
+        "label": "Polish municipal age counts checked",
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "municipal IDs"
+        },
+        "precision": "minute"
       }
     ]
   }

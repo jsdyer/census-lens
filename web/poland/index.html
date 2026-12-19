@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Polish municipal population by age · Census Lens</title>
+  <meta name="description" content="Compare populations and age shares in two Polish municipalities from 2020 onward. Explore annual figures for ages 0–14 and 70+ from Statistics Poland’s Local Data Bank.">
+  <link rel="canonical" href="https://coolcode.ca/census-lens/poland/">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../landing.css">
+  <link rel="stylesheet" href="./poland.css">
+  <script type="module" src="./view.mjs"></script>
+  <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool-id="census-lens">
+<a class="skip" href="#main">Skip to comparison</a>
+<header>
+  <nav><a href="../">← Census Lens</a><a href="https://coolcode.ca/">CoolCode</a></nav>
+  <div class="heading">
+    <p class="over">Statistics Poland · Local Data Bank</p>
+    <h1>Poland by municipality</h1>
+    <p>Compare the age profiles of two gminas. Start with Bochnia, where the town and the surrounding rural municipality share a name.</p>
+  </div>
+</header>
+<main id="main">
+  <p id="status" role="status" class="meta">Loading annual population figures…</p>
+  <p id="warning" role="alert" hidden></p>
+  <noscript>Enable JavaScript to choose municipalities, or open the source data below.</noscript>
+  <div id="comparison" hidden>
+    <section aria-label="Comparison controls">
+      <div class="split">
+        <div>
+          <label for="find-a">Find first municipality</label>
+          <input type="search" id="find-a" placeholder="Try Lodz or a BDL ID" autocomplete="off">
+          <select id="a" aria-label="First municipality"></select>
+        </div>
+        <div>
+          <label for="find-b">Find second municipality</label>
+          <input type="search" id="find-b" placeholder="Try Kraków or a province" autocomplete="off">
+          <select id="b" aria-label="Second municipality"></select>
+        </div>
+      </div>
+      <p class="fine">Search with or without Polish accents. Each label includes the municipality type, province and 12-digit BDL identifier.</p>
+      <div class="settings">
+        <label>31 December<select id="year"></select></label>
+        <label>Compare over time<select id="metric"></select></label>
+      </div>
+    </section>
+    <p id="notice" role="status"></p>
+    <section id="results" aria-label="Population comparison">
+      <div id="cards" class="split" aria-live="polite"></div>
+      <h2 id="measure"></h2>
+      <p id="reference"></p>
+      <table>
+        <caption class="fine">Each bar starts at zero. The longest bar marks the highest displayed value across both municipalities.</caption>
+        <thead><tr><th scope="col">Year</th><th scope="col" id="first"></th><th scope="col" id="second"></th></tr></thead>
+        <tbody id="series"></tbody>
+      </table>
+      <p class="fine">A dash means BDL provides no value for that identifier and year. A change of type can give a place a new identifier. Try searching for the name again.</p>
+      <div class="actionrow">
+        <button id="copy" type="button">Copy comparison link</button>
+        <button id="download" type="button">Download both histories (CSV)</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <input id="manual-link" aria-label="Comparison link to copy" readonly hidden>
+    </section>
+  </div>
+  <section class="sources">
+    <h2>About the numbers</h2>
+    <p>Counts cover the <a href="https://stat.gov.pl/en/regional-statistics/classification-of-territorial-units/the-coding-system-for-territorial-and-statistical-units-kts/kts-units-and-their-symbols/">whole municipality</a> on 31 December each year. Urban and rural parts of a mixed municipality and city districts are excluded to avoid counting residents twice. Boundaries can change. Statistics Poland recalculated the 2020 and 2021 figures using its 2021 census.</p>
+    <p>CoolCode divides each age count by that year’s total resident population and rounds shares to one decimal place. National reference figures cover all of Poland. Before publication, municipal counts for every year and age group must add up to BDL’s national figures.</p>
+    <p>Adapted from <a href="https://bdl.stat.gov.pl/bdl/metadane/grupy/3">Statistics Poland, Local Data Bank</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://bdl.stat.gov.pl/api/v1/subjects/P2137?lang=en">Series P2137</a> covers all residents (72305), ages 0–14 (454048) and ages 70+ (72240).</p>
+    <p id="edition"></p>
+    <p>Search text stays in your browser. A comparison link includes the selected IDs, year and measure. Opening a BDL source link sends its identifier and year to Statistics Poland.</p>
+    <p><a href="../data/poland.json">Prepared data (JSON)</a> · <a href="https://github.com/jsdyer/census-lens">Code and method</a> · By Jeffrey Dyer</p>
+  </section>
+</main>
+</body>
+</html>
