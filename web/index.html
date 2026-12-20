@@ -1,9 +1,132 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Community Census Comparison · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canadian Community Census Comparison · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=paired"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <meta property="og:title" content="Census Lens · Compare Canadian communities">
 <meta property="og:description" content="Compare population, housing, income and other 2021 Census indicators for two communities. Download the figures and check the Statistics Canada profiles.">
 <meta property="og:url" content="https://coolcode.ca/census-lens/">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://coolcode.ca/census-lens/">
-</head><body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to comparison</a><header><nav><a href="https://coolcode.ca/">← CoolCode</a><a href="{{SOURCE_URL}}">Code and guide ↗</a></nav><div class="heading"><p class="over">2021 Census of Population · Community profiles</p><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p></div></header><main id="main"><p><a href="./ages/">Compare children and seniors by metropolitan area, year by year</a> · <a href="./2026-release-calendar.html">When will the 2026 Census results come out?</a> · <a href="./poland/">Compare Polish municipalities by age</a> · <a href="./japan/">Where did households grow as Japan’s population fell?</a></p><p id="status" role="status" class="meta">Loading the published edition…</p><div id="content" hidden><section aria-label="Comparison controls"><div class="fields"><label>Find first place<input id="find1" placeholder="Search Langley or a census code"></label><label>First geography<select id="left"></select></label><label>Find second place<input id="find2" placeholder="Search Halifax or a census code"></label><label>Second geography<select id="right"></select></label></div></section>
-<section><div class="sectionhead"><h2>Community comparison</h2><label>Featured indicator<select id="feature"></select></label></div><p id="link-warning" role="status" hidden></p><div id="cards" class="kpis" aria-live="polite"></div><p id="summary"></p><label class="filter">Show indicators<select id="topic"></select></label><div class="scroll"><table id="table"></table></div><p class="actionrow"><button id="copy" type="button">Copy comparison link</button><button id="download">Download comparison CSV</button><a id="source1" class="source-link">First source profile ↗</a><a id="source2">Second source profile ↗</a></p><p id="copy-status" role="status"></p><input id="manual-link" aria-label="Comparison link to copy" readonly hidden></section><section><h2>Data quality</h2><p id="quality"></p></section></div><section class="sources"><h2>Sources and method</h2><p>Each picker includes the geographic type and identifier. A municipality can share a name with a metropolitan area. Dollar values are in Canadian dollars. Income refers to 2020. Tenant share covers private households. Immigrant and education percentages use their published census populations. Gaps and suppression symbols stay visible.</p><div><a href="https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/index.cfm?Lang=E">2021 Census Profile</a> · <a href="https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/download-telecharger.cfm?Lang=E">Download the geographic files</a></div></section><noscript>Enable JavaScript to use the comparison controls.</noscript></main><footer><p><a href="https://coolcode.ca/report/?tool=census-lens" referrerpolicy="no-referrer">Report an issue</a></p></footer>
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+<a class="skip" href="#main">Skip to comparison</a>
+<header>
+  <nav aria-label="Census Lens">
+    <a class="home" href="https://coolcode.ca/">← CoolCode</a>
+    <div class="editions">
+      <a href="#main" aria-current="page">Canada</a>
+      <a href="./ages/" title="Compare children and seniors by metropolitan area, year by year">Metro ages</a>
+      <a href="./2026-release-calendar.html" title="When will the 2026 Census results come out?">2026 dates</a>
+      <a href="./poland/" title="Compare Polish municipalities by age">Poland</a>
+      <a href="./japan/" title="Where did households grow as Japan’s population fell?">Japan</a>
+    </div>
+    <a class="guide" href="{{SOURCE_URL}}">Code and guide</a>
+  </nav>
+  <div class="heading">
+    <div>
+      <p class="over">Canada · 2021 Census of Population</p>
+      <h1>{{TITLE}}</h1>
+      <p>Compare two Canadian communities by population, housing, income and more.</p>
+    </div>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 476 144">
+      <defs>
+        <pattern id="lit" patternUnits="userSpaceOnUse" width="12" height="13">
+          <path fill="#f4edfe" d="M2 3h5v7H2z"/>
+        </pattern>
+        <pattern id="shade" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(35)">
+          <path d="M1 0V7" stroke="#46357d" stroke-width="2"/>
+        </pattern>
+        <g id="pine"><path fill="#158783" d="M0 0l-9 22h4l-8 16h8l-12 20h34L5 38h8L5 22h4Z"/><path d="M0 14V69" stroke="#272051" stroke-width="2.5"/></g>
+        <g id="house">
+          <path fill="#ffbf83" d="M0 22 22 2l23 20v31H0Z"/>
+          <path fill="#d44823" d="M45 22h28v31H45Z"/>
+          <path d="M-4 22 22 0h26l29 22H44L22 6 1 26Z" fill="#2d225d"/>
+          <path d="M9 33h10v20H9zm17-4h10v11H26zm-7-13h7v7h-7z" fill="#433481"/>
+          <path d="M51 30h5v9h-5zm11 0h5v9h-5z" fill="#ffe7b6"/>
+        </g>
+      </defs>
+      <circle fill="#ffb361" cx="323" cy="70" r="61"/>
+      <path d="M2 131 98 48l32 30 33-29 90 83ZM171 122 205 77l42 11 43-29 111 69Z" fill="#cdc2f9"/>
+      <path d="m60 81 38-33 32 30-17-5-2 7-15-16-18 15 2-9z" fill="white"/>
+      <path fill="#9a8cda" d="M49 131 151 83l21 15 24-10 79 45Z"/>
+      <path stroke="#372a69" fill="#c8c2ff" stroke-width="2" d="M229 95V40h23V20h19v13h14v99h-56Z"/>
+      <path d="M241 50h13v60h-13zm16-13h19v73h-19z" fill="url(#shade)"/>
+      <path d="M165 34h9V16h2v18h8v13h11v85h-45V47h15Z" fill="#433481"/>
+      <path fill="url(#lit)" d="M156 52h34v74h-34Z"/>
+      <path d="M189 66h25v-9h15v80h-40z" fill="#6c54ba"/>
+      <path d="M195 78h29m-29 11h29m-29 11h29m-29 11h29m-29 11h29" stroke="#ebe6ff" stroke-width="4"/>
+      <path fill="#ea6c38" d="M302 78h10V66h26v-8h28v75h-64Z"/>
+      <path d="M310 87h17v36h-17zm26-17h25v55h-25z" fill="url(#lit)"/>
+      <path d="M247 132c23-4 23-36 50-38 37-3 51 27 105 15l32 23z" fill="#05777a"/>
+      <use href="#pine" x="54" y="64"/><use href="#pine" x="35" y="91" transform="translate(7 29) scale(.78)"/>
+      <use href="#house" x="100" y="79"/><use href="#house" x="62" y="79"/>
+      <use href="#pine" x="134" y="71"/><use href="#pine" x="247" y="68"/>
+      <use href="#house" x="363" y="80"/>
+      <use href="#pine" x="446" y="65"/><use href="#pine" x="427" y="49"/>
+      <g fill="none" stroke="#251b50" stroke-linecap="round">
+        <path stroke-width="2.7" d="M9 134H468M393 37q6-5 10 0 5-6 11-4M365 24q6-4 9 2 5-4 10-1M76 27q8-6 13 0 4-7 13-6"/>
+        <path stroke-width="2" d="M166 141h18m21 0h76m18 0h24"/>
+      </g>
+    </svg>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <div id="content" hidden>
+    <section class="places" aria-label="Comparison controls">
+      <div class="pick">
+        <span class="key" aria-hidden="true">A</span>
+        <label>Find place A<input id="find1" type="search" autocomplete="off" placeholder="Name or code"></label>
+        <label>Geography A<select id="left"></select></label>
+      </div>
+      <button id="swap" type="button" aria-label="Swap places" title="Swap places">
+        <svg width="32" height="28" viewBox="0 0 32 28" focusable="false" aria-hidden="true">
+          <path d="M4 9h23l-6-6M28 19H5l6 6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" fill="none"/>
+        </svg>
+      </button>
+      <div class="pick">
+        <span class="key" aria-hidden="true">B</span>
+        <label>Find place B<input id="find2" type="search" autocomplete="off" placeholder="Name or code"></label>
+        <label>Geography B<select id="right"></select></label>
+      </div>
+    </section>
+    <section class="spotlight" aria-labelledby="highlight">
+      <div class="sectionhead">
+        <h2 id="highlight">Community comparison</h2>
+        <label>Featured indicator<select id="feature"></select></label>
+      </div>
+      <p id="link-warning" role="status" hidden></p>
+      <div id="cards" class="kpis" aria-live="polite"></div>
+      <p id="scale"></p>
+      <p id="summary" role="status"></p>
+    </section>
+    <section id="indicators" aria-labelledby="figures">
+      <div class="sectionhead">
+        <h2 id="figures">Profile details</h2>
+        <label class="filter">Show indicators<select id="topic"></select></label>
+      </div>
+      <div class="actionrow">
+        <button id="copy" type="button">Copy comparison link</button>
+        <button id="download" type="button">Download comparison CSV</button>
+        <a id="source1" class="source-link">Source profile A</a>
+        <a id="source2">Source profile B</a>
+      </div>
+      <p id="copy-status" role="status"></p>
+      <input id="manual-link" aria-label="Comparison link to copy" readonly hidden>
+      <div class="scroll" tabindex="0" role="region" aria-label="Comparison table"><table id="table"></table></div>
+    </section>
+    <section id="method">
+      <h2>Data quality</h2>
+      <p id="quality"></p>
+    </section>
+  </div>
+  <p id="status" role="status" class="meta">Loading the published edition…</p>
+  <section class="sources">
+    <h2>Sources and method</h2>
+    <p>Each picker includes the geographic type and identifier. A municipality can share a name with a metropolitan area. Dollar values are in Canadian dollars. Income refers to 2020. Tenant share covers private households. Immigrant and education percentages use their published census populations. Gaps and suppression symbols stay visible.</p>
+    <div><a href="https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/index.cfm?Lang=E">2021 Census Profile</a> · <a href="https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/download-telecharger.cfm?Lang=E">Download the geographic files</a></div>
+    <p>Searches and comparison calculations run in this tab. A copied link includes both geography codes, the featured indicator and the selected topic.</p>
+  </section>
+  <section class="learn" aria-label="Census questions">
+    <small data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></small>
+  </section>
+  <noscript>Enable JavaScript to use the comparison controls.</noscript>
+</main>
+<footer><p><a href="https://coolcode.ca/report/?tool=census-lens" referrerpolicy="no-referrer">Report an issue</a></p></footer>
 </body></html>

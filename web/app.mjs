@@ -1,5 +1,5 @@
 import {el,node,edition,choices,cards,table,pretty,exportCsv,fail} from './ui.mjs';
-import {match,difference} from './model.mjs';
+import {match,difference,comparisonScale} from './model.mjs?v=paired';
 let data,picker,rows=[];
 const url='https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/details/page.cfm?Lang=E&DGUIDlist=';
 function refreshPicker(q,id,preferred){
@@ -31,12 +31,69 @@ async function copyComparison(){
     el('copy-status').textContent='Copy the selected comparison link.';
   }
 }
+const person = 'M8 0a3.6 3.6 0 1 1 0 7.2A3.6 3.6 0 0 1 8 0ZM1 14Q1 9 6 9h4q5 0 5 5v6h-3V14h-1v15H8.6v-9H7.4v9H5V14H4v6H1Z';
+const house = 'M0 11 8 3l8 8v2h-2v11h-4v-7H6v7H2V13H0Z';
+
+function drawValues(a,b,unit) {
+  const scale = comparisonScale(a,b,unit);
+  const guide = el('scale');
+  guide.textContent = '';
+  if (!scale) return;
+  if (scale.step) {
+    guide.textContent = 'Each full symbol represents ' + (scale.step === 1 ?
+      (unit === 'people' ? 'one person' : 'one dwelling') : pretty(scale.step, unit)) + '.';
+  } else {
+    guide.textContent = 'Shared scale from ' + pretty(scale.bottom,unit) + ' to ' + pretty(scale.limit,unit) + '.';
+  }
+  for (const [i, share] of scale.shares.entries()) {
+    const graphic = node('div', undefined, 'plot');
+    graphic.setAttribute('aria-hidden','true');
+    if (scale.step) {
+      for (let j=0; j<scale.count; j++) {
+        const glyph = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        glyph.setAttribute('viewBox','0 0 16 30');
+        const path = document.createElementNS(glyph.namespaceURI,'path');
+        path.setAttribute('d',unit === 'people' ? person : house);
+        path.setAttribute('fill','var(--empty)');
+        glyph.append(path);
+        const fill = Math.min(1,Math.max(0,share*scale.count-j));
+        if (fill > 0) {
+          const mark = path.cloneNode();
+          mark.setAttribute('fill','currentColor');
+          if (fill < 1) mark.style.clipPath = 'inset(0 '+((1-fill)*100)+'% 0 0)';
+          glyph.append(mark);
+        }
+        graphic.append(glyph);
+      }
+    } else {
+      graphic.classList.add('bar');
+      const fill = node('i');
+      fill.style.left = 100 * Math.min(share,scale.zero)+'%';
+      fill.style.width = 100 * Math.abs(share-scale.zero)+'%';
+      const origin = node('b');
+      origin.style.left = scale.zero * 100+'%';
+      graphic.append(fill,origin);
+    }
+    el('cards').children[i].append(graphic);
+  }
+}
+
+function swapPlaces() {
+  const [from,to] = [el('find1'),el('find2')];
+  const left = el('left').value, right = el('right').value;
+  [from.value,to.value]=[to.value,from.value];
+  refreshPicker('find1','left',right);
+  refreshPicker('find2','right',left);
+  update();
+}
+
 function update(){
   el('copy-status').textContent='';
   el('manual-link').hidden=true;
   el('link-warning').hidden=true;
   const a=el('left').value,b=el('right').value;
-  el('copy').disabled=!a||!b;
+  el('copy').disabled=el('swap').disabled=!a||!b;
+  el('scale').textContent='';
   if(!a||!b){
     el('summary').textContent='Choose a matching place in both lists.';['cards','table'].forEach(id=>el(id).replaceChildren());el('download').disabled=true;el('quality').textContent='';el('source1').hidden=el('source2').hidden=true;return;
   }
@@ -45,7 +102,24 @@ function update(){
   const label=(r,id)=>[r[0],r[2],first[0]===second[0] && first[2]===second[2] && a!==b?id:''].filter(Boolean).join(' · ');
   const leftName=label(first,a),rightName=label(second,b);
   cards([[leftName,value(a,i),m[1]],[rightName,value(b,i),m[1]]]);
-  el('summary').textContent=diff==null?'A published value is unavailable for this comparison.':rightName+' minus '+leftName+' gives '+pretty(diff,m[2]==='%'?'percentage points':m[2])+'.';
+  drawValues(first[6][i],second[6][i],m[2]);
+  const summary=el('summary');
+  if (diff == null) {
+    summary.textContent='A published value is unavailable for this comparison.';
+  } else if (diff === 0) {
+    summary.textContent='Both selections have the same published value.';
+  } else if (m[0] === '1' || m[0] === '2') {
+    const short = [first[0], second[0]].map(name => name.split(',')[0]);
+    const [from,to] = short[0] === short[1] ? [leftName,rightName] : short;
+    const year = m[0] === '1' ? '2021' : '2016';
+    summary.textContent = 'In ' + year + ', ' + to + ' had ' + pretty(Math.abs(diff)) +
+      (diff > 0 ? ' more ' : ' fewer ') + (Math.abs(diff) === 1 ? 'resident' : 'residents') + ' than ' + from + '.';
+  } else {
+    const units = {'%':'percentage points', people:'people', dwellings:'dwellings', years:'years'};
+    const singular = {'%':'percentage point', people:'person', dwellings:'dwelling', years:'year'};
+    const gap = pretty(Math.abs(diff), (Math.abs(diff) === 1 ? singular : units)[m[2]] || m[2]);
+    summary.textContent = 'The value for B is ' + gap + (diff > 0 ? ' higher' : ' lower') + ' than for A.';
+  }
   const indices=data.metrics.map((_,i)=>i).filter(i=>el('topic').value==='All indicators'||data.metrics[i][4]===el('topic').value);
   rows=indices.map(i=>[data.metrics[i][1],data.metrics[i][2],first[6][i],data.flags[a]?.[data.metrics[i][0]]||'',second[6][i],data.flags[b]?.[data.metrics[i][0]]||'']);
   table('table',['Indicator',leftName,rightName],indices.map(i=>[data.metrics[i][1],value(a,i),value(b,i)]));
@@ -86,6 +160,7 @@ async function start(){
     if([...el('topic').options].some(o=>o.value===params.get('topic')))el('topic').value=params.get('topic');
     else invalid=true;
   }
+  el('swap').onclick=swapPlaces;
   el('copy').onclick=copyComparison;
   for(const [field,id] of [['find1','left'],['find2','right']])el(field).oninput=()=>{refreshPicker(field,id,el(id).value);update();};
   for(const id of ['feature','topic','left','right'])el(id).onchange=update;
