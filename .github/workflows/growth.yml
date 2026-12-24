@@ -1,0 +1,45 @@
+name: Archive community growth and watch for census releases
+on:
+  schedule:
+    - cron: '44 16 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: archive-growth
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Collect public source evidence
+        run: python3 scripts/growth.py
+      - name: Verify archived counts and build offline
+        run: |
+          python3 -m unittest discover -s tests -p 'test_growth.py'
+          python3 scripts/build.py
+      - name: Publish validated archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- web/data/growth
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Preserve growth source checks and dated changes'
+            git fetch --no-tags origin main
+            git diff --quiet HEAD^ FETCH_HEAD -- scripts .github/workflows tests growth.json web/data/growth || exit 1
+            git rebase FETCH_HEAD
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main -f bdl_only=true

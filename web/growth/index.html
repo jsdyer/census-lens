@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Did homes or population grow faster in your community? · Census Lens</title>
+<meta name="description" content="Compare two Canadian communities across two censuses. See changes in population, private dwellings and occupied dwellings with boundary and enumeration notes.">
+<link rel="canonical" href="https://coolcode.ca/census-lens/growth/">
+<link rel="stylesheet" href="growth.css">
+<script type="module" src="growth.mjs"></script>
+</head>
+<body>
+<a href="#controls" class="skip">Skip to community search</a>
+<header><nav><a href="../">← Census Lens</a><a href="../2026-release-calendar.html">2026 Census release dates ↗</a></nav>
+<div class="intro"><div><p class="tag">Canada &nbsp; / &nbsp; Population &amp; dwellings</p>
+<h1>Did homes or people grow faster?</h1><p>No CoolCode account · No ads · <a href="/about/#our-commitments">Our commitments</a></p></div>
+<aside><b id="upcoming">2026 Census</b><p id="future">First counts scheduled for February 10, 2027. Compare earlier published counts now.</p></aside></div>
+</header>
+<main>
+<p id="load" role="status">Loading Statistics Canada counts…</p><noscript>Enable JavaScript to compare places. <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810000202">Open the table</a>.</noscript>
+<div id="app" hidden>
+<section id="controls" aria-label="Compare places">
+<div class="head"><label>Published comparison <select id="edition"></select></label><button id="reset">Both Langleys</button><button id="coasts">Langley &amp; Halifax</button><button id="country">Compare with Canada</button></div>
+<div class="twocol" id="pickers"></div>
+<p id="notice" role="status"></p>
+<div class="head"><label>Compare residents with <select id="measure"><option value="2">All private dwellings</option><option value="4">Dwellings occupied by usual residents</option></select></label><button id="swap">Swap places</button></div>
+</section>
+<section id="cards" class="twocol" aria-label="Growth rates"></section>
+<p class="fine">Bars share a scale across both places. Rates use the starting count. The difference in rates is in percentage points. A blank rate means the baseline was zero or a count could not be compared.</p>
+<div class="head"><a id="profile" href="../">Open both full 2021 profiles →</a><button id="save">Download counts CSV</button><button id="share">Copy comparison link</button><span id="copied" role="status"></span></div>
+<section class="explorer">
+<h2>Find places with a different pattern</h2>
+<p>Explore census subdivisions. Choose a row to replace the second community.</p>
+<div class="head"><label>Province or territory <select id="region"></select></label>
+<label>Starting residents <select id="size"><option value="10000">10,000 or more</option><option value="100000">100,000 or more</option><option value="1000">1,000 or more</option><option value="1">Any positive count</option></select></label>
+<label>Sort by <select id="sort"><option value="1">Homes ahead</option><option value="-1">People ahead</option></select></label></div>
+<p id="sample"></p>
+<div class="rank"><b>Community</b><b>People</b><b>Homes</b><b>Home lead</b></div>
+<div id="board"></div><button id="more">Show more</button>
+</section>
+<details open><summary>Sources, boundaries and the next release</summary>
+<p id="stamp"></p><p id="flags"></p>
+<p>Counting all private dwellings includes places without usual residents. The difference between the two dwelling counts cannot establish vacancies, affordability or new construction. Residents of collective dwellings also contribute to the population count.</p>
+<p>Area codes identify the selected census geography. Comparisons use the earlier counts supplied in that same release, including any adjustments for boundaries. Revisions and incomplete enumeration appear beside each place. Missing observations stay blank. The ranked list excludes caution flags, incomplete counts and undefined growth.</p>
+<p id="watch"></p><div id="releases"></div>
+<p><a id="table">Statistics Canada table</a> · <a id="source">English data and metadata (ZIP)</a> · <a href="../data/growth/status.json">Archive index</a> · <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a></p>
+<p>Adapted from Statistics Canada, Census of Population. This does not constitute an endorsement by Statistics Canada. Searches and exports run in this browser. The link records selected public place codes and settings.</p></details>
+</div></main></body></html>

@@ -166,3 +166,4 @@ footer {padding-block:4px 15px;border-top:1px solid var(--rule)}
   .kpi,.pick,th,tr {break-inside:avoid}
   .plot,.pick {-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.editions {flex-wrap:wrap;row-gap:0;column-gap:clamp(10px,1.7vw,25px)}

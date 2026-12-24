@@ -92,6 +92,8 @@ function update(){
   el('manual-link').hidden=true;
   el('link-warning').hidden=true;
   const a=el('left').value,b=el('right').value;
+  const eligible=s=>/^2021A000(5[0-9]{7}|2[0-9]{2}|011124)$/.test(s);
+  el('growth').href=eligible(a)&&eligible(b)?'./growth/#left='+a.slice(9)+'&right='+b.slice(9):'./growth/';
   el('copy').disabled=el('swap').disabled=!a||!b;
   el('scale').textContent='';
   if(!a||!b){

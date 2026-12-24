@@ -91,6 +91,8 @@ jobs:
         run: python3 tests/browser_poland.py
       - name: Check the Japanese municipal comparison
         run: python3 tests/browser_japan.py
+      - name: Verify the community growth explorer
+        run: python3 tests/browser_growth.py
       - name: Save validated source snapshot
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.bdl_only) || steps.source_changes.outputs.refresh == 'true' || steps.source_changes.outputs.ages == 'true')
         run: |

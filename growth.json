@@ -1,0 +1,8 @@
+{
+  "products": [{"id":"98100002","year":2021,"minimum":5000}],
+  "catalogue":"https://www150.statcan.gc.ca/t1/wds/rest/getAllCubesListLite",
+  "watch_year":2026,
+  "release_day":"2027-02-10",
+  "poster":"https://www.statcan.gc.ca/sites/default/files/documents/2026-09/census-2026-key-content-release-schedule.pdf",
+  "defaults":["5915001","1209034"]
+}
