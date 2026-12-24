@@ -40,7 +40,12 @@ class BuildTests(unittest.TestCase):
         self.assertTrue(all(len(line) <= 75 for line in raw.split(b'\r\n')))
         text = raw.replace(b'\r\n ', b'').decode()
         self.assertEqual(text.count('BEGIN:VEVENT'), 7)
-        self.assertIn('DTSTART;VALUE=DATE:20270210', text)
+        starts = [line.split(':')[-1] for line in text.splitlines() if line.startswith('DTSTART;')]
+        self.assertEqual(starts, ['20270210', '20270506', '20270714', '20270908',
+                                  '20270928', '20271027', '20271201'])
+        age = (self.root / 'dist/2026-census-age.ics').read_text()
+        self.assertIn('DTSTART;VALUE=DATE:20270506', age)
+        self.assertIn('DTEND;VALUE=DATE:20270507', age)
         self.assertIn('DTEND;VALUE=DATE:20271202', text)
         parts = sorted((self.root / 'dist').glob('2026-census-*.ics'))
         self.assertEqual(len(parts), 7)
