@@ -5,31 +5,53 @@ import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import sleep
+import re
+from urllib.error import HTTPError
 from public_download import download_bytes
-from zipfile import ZipFile
-import sys
+from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-TABLE = 'https://www150.statcan.gc.ca/n1/tbl/csv/{code}-eng.zip'
-def rows(code, url=None, profile=False):
-    url = url or TABLE.format(code=code)
-    # A local copy is useful when validating a new table layout.
-    if len(sys.argv) == 3 and sys.argv[1] == '--source-dir':
-        source = Path(sys.argv[2]) / code
-    else:
-        source = io.BytesIO(download_bytes(url, limit=250_000_000, timeout=160))
-    with ZipFile(source) as archive:
-        name = next(n for n in archive.namelist() if n.endswith('_data.csv')) if profile else code + '.csv'
-        with archive.open(name) as data, io.TextIOWrapper(data, encoding='latin-1' if profile else 'utf-8-sig') as text:
-            yield from csv.reader(text)
 
-def publish(data, status):
+
+def rows(code, url, *, source_dir=None, report=False):
+    if source_dir is not None:
+        source = source_dir / code
+        if report:
+            size = source.stat().st_size
+    else:
+        if report:
+            print(f'{datetime.now(timezone.utc).isoformat(timespec="seconds")} GET {url}', flush=True)
+        try:
+            body = download_bytes(url, limit=250_000_000, timeout=160, stop_on_challenge=True)
+        except HTTPError as error:
+            headers = error.headers or {}
+            if headers.get('cf-mitigated') != 'challenge':
+                raise
+            ray = headers.get('cf-ray', '')
+            detail = f', cf-ray={ray}' if re.fullmatch(r'[a-fA-F0-9]+-[A-Z]{3}', ray) else ''
+            raise OSError(f'Profile {code}: HTTP {error.code}, cf-mitigated=challenge{detail}') from None
+        size = len(body)
+        source = io.BytesIO(body)
+    try:
+        with ZipFile(source) as archive:
+            if report:
+                members = {m.filename: m.file_size for m in archive.infolist()}
+                print(f'ZIP bytes: {size}. Uncompressed member sizes: {json.dumps(members)}')
+            names = [name for name in archive.namelist() if name.endswith('_data.csv')]
+            if len(names) != 1:
+                raise ValueError(f'Profile {code}: expected exactly one *_data.csv member')
+            with archive.open(names[0]) as data, io.TextIOWrapper(data, encoding='latin-1') as text:
+                yield from csv.reader(text)
+    except BadZipFile as error:
+        raise ValueError(f'Profile {code}: invalid or incomplete ZIP') from error
+
+
+def publish(data, status, *, local=False):
     target = ROOT / 'web/data'
     target.mkdir(exist_ok=True)
     checked = datetime.now(timezone.utc)
     status['retrieved'] = checked.date().isoformat()
-    if '--source-dir' in sys.argv:
+    if local:
         status['bulk_method'] = 'local-import'
         status['verification'] = {'method': 'local-bulk-import'}
     else:

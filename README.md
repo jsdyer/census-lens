@@ -55,7 +55,7 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. The independent scheduler on our Linux server triggers overdue refreshes and checks published freshness; its code and current target list live in [the hub repository](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/refresh-watchdog). The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
 
-Canadian source requests are bounded by time and size. If the primary HTTPS client has a transport error or a 403/429/server response, the collector tries the same public URL with curl (installed on GitHub runners; optional locally). TLS verification remains enabled. A successful download and the existing data validation must both pass before a successful check is recorded. If both fail, the previous publication keeps its original dates.
+Canadian source requests are bounded by time and size. The bulk importer stops if the server explicitly requests a browser challenge. For transport errors and other 403/429/server responses, the collector tries the same public URL with curl (installed on GitHub runners and optional locally). TLS verification remains enabled. A successful download and the existing data validation must both pass before a successful check is recorded. If both fail, the previous publication keeps its original dates.
 
 Changes to the SDMX checker exercise both profile verification and the metropolitan age estimate download on GitHub. Uploads of a changed bulk edition or status also trigger SDMX verification before publication. UI-only pushes still build offline.
 
@@ -63,7 +63,11 @@ The quarterly check uses the [official 2021 Census Profile SDMX service](https:/
 
 The official API marks some blank immigrant-share cells “E” (use with caution), while the bulk release marks the same cells “...” (not applicable). The checker counts and discloses this specific difference. All other flag changes, missing series, duplicate observations, changed values and changed geography membership stop publication. The bulk release remains the source displayed by the tool. A substantive change calls for a new full bulk import and another SDMX verification.
 
-GitHub-hosted Linux and macOS runners have received HTTP 403 from the bulk ZIP handler. The separate SDMX endpoint supports routine verification. When a new bulk edition is required, use a network where the publisher permits the bulk download.
+## Check bulk access before a rebuild
+
+Statistics Canada supplied a [direct Open GC link for archive 001](https://www12.statcan.gc.ca/open-gc-ouvert/2021/CSV/98-401-X2021001_eng_CSV.zip). Use the manual **Check the direct Census Profile ZIP** workflow on GitHub or run `python3 scripts/refresh.py --check-001` to request just that ZIP. The check reports the archive size and file names, reads the profile CSV and validates all 16 selected indicators for Canada and the 13 provinces and territories. It leaves the edition and its dates untouched. A successful check covers that file and that network only.
+
+The full download uses the same direct link for 001. Until the other filenames are confirmed, 002 and 016–028 still use the original download handler. GitHub runners have received HTTP 403 from that handler, and the direct link can also return a challenge. If that happens, keep the previous edition and use the browser import below when a rebuild is needed. Quarterly verification continues through SDMX.
 
 To recover from a machine with public source access, run `python3 scripts/refresh.py`, run the tests and build above, then commit `web/data/edition.json.gz` and `web/data/status.json` together. Keep the actual acquisition date; do not advance it after a failed download.
 

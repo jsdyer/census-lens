@@ -13,7 +13,7 @@ from http.client import HTTPException
 from time import sleep
 
 
-def download_bytes(url, *, limit, timeout=90, user_agent='CoolCode public data collector (+https://coolcode.ca/)'):
+def download_bytes(url, *, limit, timeout=90, stop_on_challenge=False, user_agent='CoolCode public data collector (+https://coolcode.ca/)'):
     if not url.startswith('https://'):
         raise ValueError('An HTTPS source URL is required')
     for attempt in range(2):
@@ -25,6 +25,9 @@ def download_bytes(url, *, limit, timeout=90, user_agent='CoolCode public data c
                 raise ValueError('Source response exceeds the configured size limit')
             return body
         except (OSError, HTTPException) as error:
+            if (stop_on_challenge and isinstance(error, HTTPError) and error.headers
+                    and error.headers.get('cf-mitigated') == 'challenge'):
+                raise
             if isinstance(error, HTTPError) and error.code not in (403, 408, 429) and error.code < 500:
                 raise
             if attempt == 0 and not isinstance(error, HTTPError):

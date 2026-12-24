@@ -1,0 +1,34 @@
+name: Check the direct Census Profile ZIP
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate the direct national archive without publishing
+        shell: bash
+        run: |
+          set -uo pipefail
+          report="$RUNNER_TEMP/profile-001.log"
+          if python3 -u scripts/refresh.py --check-001 > "$report" 2>&1; then
+            cat "$report"
+          elif grep -Eq '^OSError: Profile 001: HTTP 403, cf-mitigated=challenge' "$report"; then
+            echo "::warning::Statistics Canada returned a browser challenge. No ZIP received."
+            grep -E 'GET |^OSError:' "$report"
+          else
+            cat "$report"
+            exit 1
+          fi
+          {
+            echo '### Statistics Canada · direct national ZIP'
+            echo
+            grep -E 'GET |^OSError:|^Validated profile' "$report" | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
