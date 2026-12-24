@@ -6,6 +6,10 @@ def exercise(page,base):
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.set_default_timeout(40000)
+    page.goto(base+'2026-release-calendar.html#age')
+    page.fill('#topic-search','nonexistent')
+    page.evaluate("dispatchEvent(new HashChangeEvent('hashchange'))")
+    assert 'No matching' in page.inner_text('#match')
     page.goto(base+'growth/#left=5915001&right=1209034')
     page.locator('#app').wait_for()
     assert '132,603' in page.inner_text('#cards')

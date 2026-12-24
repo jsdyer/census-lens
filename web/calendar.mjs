@@ -52,7 +52,13 @@ document.addEventListener('click', e => {
   const link = e.target.closest('a[href^="#"]');
   if (link && rows.some(row => '#' + row.id === link.hash)) reset();
 });
-window.addEventListener('hashchange', reset);
-input.addEventListener('input', filter);
+// Clicking a shortcut resets immediately. A queued hashchange must not
+// erase a search typed after that click, even on a slow browser.
+let editedAt = null;
+window.addEventListener('hashchange', () => {
+  if (editedAt !== location.hash) reset();
+  editedAt = null;
+});
+input.addEventListener('input', () => { editedAt = location.hash; filter(); });
 document.querySelector('#finder').hidden = false;
 filter();
